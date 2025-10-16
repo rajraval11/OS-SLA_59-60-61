@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OS SLA</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family: Arial, Helvetica, sans-serif; margin:0; background:#79819a; color:#10203a}
+    .navbar{background:#34495e;color:#fff;padding:12px 16px;text-align:center}
+    .navbar img{height:56px; vertical-align:middle}
+
+    /* Main tabs */
+    .main-tabs { display:flex; gap:8px; padding:12px; justify-content:center; background:#e6eefc; }
+    .main-tab{
+      padding:8px 16px; border-radius:8px; cursor:pointer; background:transparent;
+      border:1px solid transparent; color:#0b2545; font-weight:600;
+    }
+    .main-tab.active{ background:#2563eb; color:#fff; border-color:#2563eb; }
+
+    .wrap{max-width:1000px;margin:18px auto;padding:12px}
+
+    .content{ display:none; padding:14px; background:#fff; border-radius:10px; box-shadow:0 6px 18px rgba(16,24,40,.06) }
+    .content.active{ display:block }
+
+    /* inner theory subtabs */
+    .sub-tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .sub-tab { padding:6px 12px; border-radius:8px; cursor:pointer; background:#848f9f; border:1px solid #e6eefc; }
+    .sub-tab.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+
+    /* common UI */
+    h2 { margin:4px 0 12px; color:#1f3f8a }
+    label{display:block;margin:8px 0 6px}
+    input[type="number"], input[type="text"]{padding:8px;border-radius:8px;border:1px solid #dfeafd;width:100%}
+    button{padding:8px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #e6eefc;color:#0b2545}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    table,th,td{border:1px solid #e6eefc;text-align:center;padding:8px}
+
+    /* paging viz */
+    .paging-card{max-width:700px;margin:14px auto;padding:14px;background:linear-gradient(180deg,#eef6ff,#ffffff);border-radius:12px;border:1px solid #e6eefc}
+    .frames{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+    .frame{width:110px;height:90px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#07304a;border:2px solid #cfe3ff;background:#fff}
+    .frame.empty{background:#f5f7fb;color:#9aa8c6}
+    .legend{margin-top:10px;color:#475569;font-size:13px}
+    @media(max-width:720px){
+      .frame{width:90px;height:70px;font-size:13px}
+      .row{flex-direction:column}
+    }
+
+    :root{--bg:#ffffff;--text:#0f172a;--muted:#475569;--brand:#2563eb;--card:#f8fafc;--border:#e2e8f0}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:var(--bg);line-height:1.6}
+    .wrap{max-width:980px;margin:auto;padding:20px}
+    header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);padding:10px 0;z-index:10}
+    .title{font-weight:800;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:14px}
+    .hero{padding:12px 0 4px}
+    .pill{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:4px 10px;margin:2px;font-size:12px}
+    .tabs{display:flex;gap:8px;margin:12px 0}
+    .tab{border:1px solid var(--border);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+    .badge{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
+    h1{margin:.2em 0 .2em;font-size:28px}
+    h3{margin:.4em 0 .2em}
+    small{color:var(--muted)}
+    ul{margin:.3em 0 0 18px}
+    .hidden{display:none!important}
+    .search{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px}
+    .section-title{margin:18px 0 8px}
+
+    .memory {
+      width: 200px; border: 2px solid #333;
+      display: flex; flex-direction: column; margin-top: 20px;
+    }
+    .segment {
+      border-bottom: 1px solid #000;
+      display: flex; justify-content: center; align-items: center;
+      color: #eef6ff; font-size: 14px;
+    }
+
+    
+    .read-more-btn {
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+.read-more-btn:hover {
+  background-color: #27ae60;
+}
+  </style>
+</head>
+<body>
+
+  <div id="main-page">
+  <div class="navbar">
+    <img src="https://www.sakec.ac.in/wp-content/uploads/2022/05/ShahAnchor-logo-w-v1.png" alt="Logo">
+  </div>
+
+  <div class="main-tabs" role="tablist" aria-label="Main tabs">
+    <button class="main-tab active" data-target="theory">Theory</button>
+    <button class="main-tab" data-target="stimulation">SJF Simulation</button>
+    <button class="main-tab" data-target="paging">Paging Simulation</button>
+    <button class="main-tab" data-target="segmentation">Segmentation Simulation</button>
+    <button onclick="window.location.href='index.html'" style="margin-left:20px; background:#dc2626; color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer;">
+  Logout
+</button>
+  </div>
+
+  <div class="wrap">
+
+    <!-- THEORY -->
+    <section id="theory" class="content active" aria-labelledby="theory-tab">
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-target="#structures">OS Structures</button>
+        <button class="sub-tab" data-target="#types">Types of OS</button>
+      
+      </div>
+
+     
+    <section id="structures" class="grid">
+  <!-- Simple OS -->
+  <article class="card" data-tags="simple ms-dos early">
+    <span class="badge">Simple</span>
+    <h3>Simple / Non-Modular</h3>
+    <small>Minimal separation; direct hardware access.</small>
+
+    <!-- Hidden content -->
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> A simple (non-modular) OS combines all components into a single large program with no separation between modules.</li>
+        <li><b>Examples:</b> MS-DOS, Early UNIX, CP/M</li>
+        <li><b>Advantages:</b> Simple design, fast execution, less memory use.</li>
+        <li><b>Disadvantages:</b> Hard to debug, poor stability & security.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Monolithic Kernel -->
+  <article class="card" data-tags="monolithic linux unix kernel">
+    <span class="badge">Monolithic</span>
+    <h3>Monolithic Kernel</h3>
+    <small>All core services run in kernel space.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> All essential OS services (file system, drivers, memory management) exist in one large kernel.</li>
+        <li><b>Examples:</b> Classic UNIX, Early Linux</li>
+        <li><b>Advantages:</b> High performance, direct function calls.</li>
+        <li><b>Disadvantages:</b> One bug can crash everything, hard to maintain.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Layered OS -->
+  <article class="card" data-tags="layered windows nt modular">
+    <span class="badge">Layered</span>
+    <h3>Layered / Modular OS</h3>
+    <small>Organized into layers; each uses services below it and serves layers above.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> OS is divided into layers, each interacting with adjacent layers only.</li>
+        <li><b>Examples:</b> Windows NT, Modular UNIX</li>
+        <li><b>Advantages:</b> Organized, easy to debug, secure.</li>
+        <li><b>Disadvantages:</b> Slight performance overhead, complex implementation.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Microkernel -->
+  <article class="card" data-tags="microkernel mach minix qnx">
+    <span class="badge">Microkernel</span>
+    <h3>Microkernel</h3>
+    <small>Minimal kernel; most services run in user space.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Keeps only essential services in kernel; others (like file systems) run in user space.</li>
+        <li><b>Examples:</b> Mach, Minix, QNX</li>
+        <li><b>Advantages:</b> Stable, secure, easy to extend.</li>
+        <li><b>Disadvantages:</b> Slower performance due to message passing.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Hybrid -->
+  <article class="card" data-tags="hybrid linux windows modular">
+    <span class="badge">Hybrid</span>
+    <h3>Hybrid / Modular Kernel</h3>
+    <small>Combination of monolithic and microkernel designs.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Combines monolithic speed with microkernel modularity.</li>
+        <li><b>Examples:</b> Modern Linux, Windows</li>
+        <li><b>Advantages:</b> Fast, flexible, modular.</li>
+        <li><b>Disadvantages:</b> Slightly complex design.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+</section>
+
+  <!-- Real-Time OS -->
+  <section id="types" class="grid hidden">
+
+  <!-- Batch OS -->
+  <article class="card" data-tags="batch job">
+    <span class="badge">Batch</span>
+    <h3>Batch Operating System</h3>
+    <small>Executes jobs in batches without user interaction.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Executes a group of jobs together, with no manual intervention between them.</li>
+        <li><b>Examples:</b> IBM Mainframe Systems, early computers.</li>
+        <li><b>Advantages:</b> Efficient for repetitive tasks, saves CPU time.</li>
+        <li><b>Disadvantages:</b> No user interaction, hard to debug individual jobs.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Multiprogramming OS -->
+  <article class="card" data-tags="multi task parallel">
+    <span class="badge">Multiprogramming</span>
+    <h3>Multiprogramming OS</h3>
+    <small>Runs multiple programs concurrently for better CPU use.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Allows several programs to reside in memory at once and share CPU time.</li>
+        <li><b>Examples:</b> UNIX, Mainframe OSes.</li>
+        <li><b>Advantages:</b> Increases CPU utilization, reduces idle time.</li>
+        <li><b>Disadvantages:</b> Requires complex memory management and scheduling.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Multiprocessing OS -->
+  <article class="card" data-tags="multiple cpu cores">
+    <span class="badge">Multiprocessing</span>
+    <h3>Multiprocessing OS</h3>
+    <small>Uses multiple CPUs to execute processes in parallel.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Uses more than one processor for executing multiple processes simultaneously.</li>
+        <li><b>Examples:</b> Linux SMP systems, Windows Server.</li>
+        <li><b>Advantages:</b> High performance, faster execution.</li>
+        <li><b>Disadvantages:</b> Expensive, complex design.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Multitasking OS -->
+  <article class="card" data-tags="multitasking concurrent user">
+    <span class="badge">Multitasking</span>
+    <h3>Multitasking OS</h3>
+    <small>Allows users to perform multiple tasks simultaneously.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Enables multiple tasks to run concurrently on a single CPU by time-sharing.</li>
+        <li><b>Examples:</b> Windows, macOS, UNIX.</li>
+        <li><b>Advantages:</b> Efficient resource use, better user experience.</li>
+        <li><b>Disadvantages:</b> Overhead of context switching.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Time Sharing OS -->
+  <article class="card" data-tags="time-sharing user interaction">
+    <span class="badge">Time-Sharing</span>
+    <h3>Time-Sharing OS</h3>
+    <small>Gives each user a small time slice for interactive use.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Each user gets CPU time in turns, giving the illusion of simultaneity.</li>
+        <li><b>Examples:</b> UNIX, VMS.</li>
+        <li><b>Advantages:</b> Interactive environment, efficient CPU use.</li>
+        <li><b>Disadvantages:</b> High overhead, more complex scheduling.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Real Time OS -->
+  <article class="card" data-tags="real-time embedded systems">
+    <span class="badge">Real-Time</span>
+    <h3>Real-Time OS</h3>
+    <small>Executes tasks within strict time constraints.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Provides immediate response to input; used in systems where timing is critical.</li>
+        <li><b>Examples:</b> QNX, VxWorks, RTLinux.</li>
+        <li><b>Advantages:</b> Predictable performance, reliability.</li>
+        <li><b>Disadvantages:</b> Limited multitasking, complex design.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Distributed OS -->
+  <article class="card" data-tags="distributed network cluster">
+    <span class="badge">Distributed</span>
+    <h3>Distributed OS</h3>
+    <small>Manages multiple systems as one combined resource.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Coordinates a group of separate computers to work as a single system.</li>
+        <li><b>Examples:</b> LOCUS, Amoeba, Plan 9.</li>
+        <li><b>Advantages:</b> Resource sharing, high reliability.</li>
+        <li><b>Disadvantages:</b> Complex communication, security challenges.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+
+  <!-- Network OS -->
+  <article class="card" data-tags="network connected sharing">
+    <span class="badge">Network</span>
+    <h3>Network OS</h3>
+    <small>Enables communication between connected computers.</small>
+
+    <div class="more-content" style="display:none;">
+      <ul>
+        <li><b>Definition:</b> Provides networking features like file sharing and printer access across systems.</li>
+        <li><b>Examples:</b> Windows Server, Novell NetWare.</li>
+        <li><b>Advantages:</b> Easy communication, centralized control.</li>
+        <li><b>Disadvantages:</b> Dependency on network reliability.</li>
+      </ul>
+    </div>
+
+    <button class="read-more-btn" onclick="toggleCard(this)">Read More</button>
+  </article>
+</section>
+</section>
+
+    <!-- SJF Simulation -->
+    <section id="stimulation" class="content" aria-labelledby="stimulation-tab">
+      <h2>SJF Preemptive (SRTF) Simulation</h2>
+
+      <div style="max-width:760px;margin:auto">
+        <div class="row">
+          <div style="flex:1">
+            <label>Arrival Time</label>
+            <input id="arrival" type="number" placeholder=" ">
+          </div>
+          <div style="flex:1">
+            <label>Burst Time</label>
+            <input id="burst" type="number" placeholder=" ">
+          </div>
+          <div style="width:130px;align-self:end">
+            <button onclick="addProcess()">Add</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:12px">Processes</h3>
+        <table id="processTable"><tr><th>Process</th><th>Arrival</th><th>Burst</th></tr></table>
+
+        <div style="margin-top:12px">
+          <button onclick="runScheduling()">Run Scheduling</button>
+        </div>
+
+        <div id="output" style="margin-top:12px"></div>
+      </div>
+    </section>
+    
+
+    <!-- PAGING Simulation -->
+    <section id="paging" class="content" aria-labelledby="paging-tab">
+  <h2>FIFO Page Replacement Simulation</h2>
+
+  <div class="paging-card">
+    <div class="row">
+      <div style="flex:1">
+        <label>Reference String (space-separated)</label>
+        <input type="text" id="refString" value="7 0 1 2 0 3 0 4 2 3 0 3 2">
+      </div>
+      <div style="flex:1">
+        <label>Number of Frames</label>
+        <input type="number" id="numFrames" value="3" min="1">
+      </div>
+      <div style="width:120px;align-self:end">
+        <button onclick="runFIFO()">Simulate</button>
+      </div>
+    </div>
+
+    <div id="result" style="margin-top:12px;"></div>
+  </div>
+</section>
+
+
+     <!-- Segmentation Simulation -->
+    <section id="segmentation" class="content" aria-labelledby="segmentation-tab">
+        <h2>Segmentation Simulation</h2>
+        <label>Total Memory Size (KB): <input type="number" id="memSize" value="1000"></label><br>
+        <label>Code Size: <input type="number" id="code" value="200"></label><br>
+        <label>Data Size: <input type="number" id="data" value="300"></label><br>
+        <label>Stack Size: <input type="number" id="stack" value="150"></label><br>
+        <label>Heap Size: <input type="number" id="heap" value="350"></label><br>
+        <button onclick="simulateSegmentation()">Simulate</button>
+        
+        <div id="segResult" class="memory"></div>
+    </section>
+
+
+  </div>
+</div>
+
+<script>
+
+   
+  // MAIN tab switching
+  document.querySelectorAll('.main-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=> {
+      document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+      document.getElementById(target).classList.add('active');
+      // if showing theory, ensure inner shows structures by default
+      if(target === 'theory'){
+        showTheorySection('#structures');
+      }
+    });
+  });
+
+  function logout() {
+  document.getElementById('main-page').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  window.scrollTo(0, 0);
+}
+
+  // INNER theory sub-tabs
+  document.querySelectorAll('.sub-tab').forEach(st=>{
+    st.addEventListener('click', ()=> {
+      document.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));
+      st.classList.add('active');
+      showTheorySection(st.dataset.target);
+    });
+  });
+  function showTheorySection(selector){
+    document.querySelectorAll('#theory > section').forEach(sec=>sec.classList.add('hidden'));
+    const el = document.querySelector(selector);
+    if(el) el.classList.remove('hidden');
+  }
+
+  /* ----------------- SJF Simulation ----------------- */
+  class Process {
+    constructor(id, arrival, burst) {
+      this.id = id;
+      this.arrival = arrival;
+      this.burst = burst;
+      this.remaining = burst;
+      this.completion = 0;
+      this.turnaround = 0;
+      this.waiting = 0;
+      this.response = null;
+    }
+  }
+  let processes = [];
+  let processCount = 0;
+
+  function addProcess(){
+    const at = parseInt(document.getElementById('arrival').value);
+    const bt = parseInt(document.getElementById('burst').value);
+    if(isNaN(at) || isNaN(bt)){ alert('Enter valid arrival & burst times'); return; }
+    processCount++;
+    let p = new Process(processCount, at, bt);
+    processes.push(p);
+    const table = document.getElementById('processTable');
+    const row = table.insertRow();
+    row.insertCell(0).innerText = "P" + p.id;
+    row.insertCell(1).innerText = p.arrival;
+    row.insertCell(2).innerText = p.burst;
+    document.getElementById('arrival').value='';
+    document.getElementById('burst').value='';
+  }
+
+  function runScheduling() {
+  const n = processes.length;
+  if (n === 0) {
+    alert('Add processes first');
+    return;
+  }
+
+  let completed = 0, t = 0;
+  let avgWT = 0, avgTAT = 0, avgRT = 0;
+  let gantt = []; // store {pid, start, end}
+
+  while (completed !== n) {
+    let minIndex = -1;
+    let minRemaining = Number.MAX_SAFE_INTEGER;
+    for (let i = 0; i < n; i++) {
+      if (processes[i].arrival <= t && processes[i].remaining > 0) {
+        if (processes[i].remaining < minRemaining) {
+          minRemaining = processes[i].remaining;
+          minIndex = i;
+        } else if (processes[i].remaining === minRemaining && processes[i].arrival < processes[minIndex].arrival) {
+          minIndex = i;
+        }
+      }
+    }
+
+    if (minIndex === -1) {
+      t++;
+      continue;
+    }
+
+    if (processes[minIndex].response === null) {
+      processes[minIndex].response = t - processes[minIndex].arrival;
+      avgRT += processes[minIndex].response;
+    }
+
+    // record Gantt start time
+    let startTime = t;
+    t++;
+    processes[minIndex].remaining--;
+
+    // continue as long as same process keeps running
+    while (true) {
+      let nextIndex = -1;
+      let minRemainNext = Number.MAX_SAFE_INTEGER;
+      for (let i = 0; i < n; i++) {
+        if (processes[i].arrival <= t && processes[i].remaining > 0) {
+          if (processes[i].remaining < minRemainNext) {
+            minRemainNext = processes[i].remaining;
+            nextIndex = i;
+          } else if (processes[i].remaining === minRemainNext && processes[i].arrival < processes[nextIndex].arrival) {
+            nextIndex = i;
+          }
+        }
+      }
+
+      if (nextIndex !== minIndex || processes[minIndex].remaining === 0) break;
+      t++;
+      processes[minIndex].remaining--;
+    }
+
+    let endTime = t;
+    gantt.push({ pid: processes[minIndex].id, start: startTime, end: endTime });
+
+    if (processes[minIndex].remaining === 0) {
+      completed++;
+      processes[minIndex].completion = endTime;
+      processes[minIndex].turnaround = endTime - processes[minIndex].arrival;
+      processes[minIndex].waiting = processes[minIndex].turnaround - processes[minIndex].burst;
+      avgWT += processes[minIndex].waiting;
+      avgTAT += processes[minIndex].turnaround;
+    }
+  }
+
+  // render result
+  let outputHTML = `<h3>Result</h3><table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr>`;
+  processes.forEach(p => {
+    outputHTML += `<tr><td>P${p.id}</td><td>${p.arrival}</td><td>${p.burst}</td><td>${p.completion}</td><td>${p.turnaround}</td><td>${p.waiting}</td><td>${p.response}</td></tr>`;
+  });
+  outputHTML += `</table><div style="margin-top:8px"><b>Average TAT:</b> ${(avgTAT / n).toFixed(2)} &nbsp; <b>Avg WT:</b> ${(avgWT / n).toFixed(2)} &nbsp; <b>Avg RT:</b> ${(avgRT / n).toFixed(2)}</div>`;
+
+  // Add Gantt Chart
+  outputHTML += `<h3 style="margin-top:16px">Gantt Chart</h3>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px;">`;
+
+  gantt.forEach((g) => {
+    const width = (g.end - g.start) * 35; // width based on time units
+    outputHTML += `
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="background:#2563eb;color:#fff;padding:6px;border-radius:6px;width:${width}px;text-align:center;">
+          P${g.pid}
+        </div>
+        <div style="font-size:12px;margin-top:4px;">${g.start} - ${g.end}</div>
+      </div>`;
+  });
+
+  outputHTML += `</div>`;
+  document.getElementById('output').innerHTML = outputHTML;
+}
+
+
+  /* ----------------- PAGING Simulation ----------------- */
+  function runFIFO() {
+  const refInput = document.getElementById('refString').value.trim();
+  const refs = refInput.split(/\s+/).map(Number);
+  const numFrames = parseInt(document.getElementById('numFrames').value);
+  const frames = [];
+  let pointer = 0;
+  let hits = 0, misses = 0;
+
+  let tableHTML = `
+    <table>
+      <tr>
+        <th>Step</th>
+        <th>Reference</th>
+        <th>Frames</th>
+        <th>Hit/Miss</th>
+      </tr>
+  `;
+
+  refs.forEach((page, i) => {
+    let hit = frames.includes(page);
+    if (hit) {
+      hits++;
+    } else {
+      misses++;
+      if (frames.length < numFrames) {
+        frames.push(page);
+      } else {
+        frames[pointer] = page;
+        pointer = (pointer + 1) % numFrames;
+      }
+    }
+
+    tableHTML += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${page}</td>
+        <td>${frames.join(' | ')}</td>
+        <td style="background:${hit?'#2ecc71':'#e74c3c'};color:white;">${hit?'Hit':'Miss'}</td>
+      </tr>
+    `;
+  });
+
+  tableHTML += `</table>
+    <div style="margin-top:10px">
+      <b>Total Hits:</b> ${hits} &nbsp; 
+      <b>Total Misses:</b> ${misses} &nbsp; 
+      <b>Page Fault Rate:</b> ${(misses / refs.length * 100).toFixed(2)}%
+    </div>
+  `;
+  document.getElementById('result').innerHTML = tableHTML;
+}
+  function simulateSegmentation() {
+      const memSize = parseInt(document.getElementById('memSize').value);
+      const sizes = {
+        Code: parseInt(document.getElementById('code').value),
+        Data: parseInt(document.getElementById('data').value),
+        Stack: parseInt(document.getElementById('stack').value),
+        Heap: parseInt(document.getElementById('heap').value)
+      };
+
+      const colors = ["#3498db", "#2ecc71", "#e74c3c", "#9b59b6"];
+      const resultDiv = document.getElementById('segResult');
+      resultDiv.innerHTML = "";
+
+      let totalUsed = 0;
+      let i = 0;
+      for (let seg in sizes) {
+        let div = document.createElement("div");
+        div.className = "segment";
+        div.style.height = (sizes[seg] / memSize * 400) + "px";
+        div.style.background = colors[i++];
+        div.innerText = seg + " (" + sizes[seg] + "KB)";
+        resultDiv.appendChild(div);
+        totalUsed += sizes[seg];
+      }
+
+      if (totalUsed < memSize) {
+        let div = document.createElement("div");
+        div.className = "segment";
+        div.style.height = ((memSize - totalUsed) / memSize * 400) + "px";
+        div.style.background = "#bdc3c7";
+        div.innerText = "Unused (" + (memSize - totalUsed) + "KB)";
+        resultDiv.appendChild(div);
+      }
+    }
+
+    function toggleCard(btn) {
+  const content = btn.previousElementSibling;
+  if (content.style.display === "none" || content.style.display === "") {
+    content.style.display = "block";
+    btn.innerText = "Read Less";
+  } else {
+    content.style.display = "none";
+    btn.innerText = "Read More";
+  }
+}
+</script>
+
+</body>
+</html>

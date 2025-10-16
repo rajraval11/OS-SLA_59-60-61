@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS SLA - Login / Sign Up</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg,#34495e,#1e3a8a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 15px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      width: 320px;
+      transition: 0.4s ease;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #dbeafe;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+      color: #1e3a8a;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #dbeafe;
+    }
+
+    .toggle-text {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .toggle-text span {
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none;
+    }
+    .error {
+  color: #ff6b6b;
+  font-size: 13px;
+  margin-top: -5px;
+  margin-bottom: 8px;
+}
+.hidden {
+  display: none;
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="container" id="formContainer">
+    <!-- Login Form -->
+    <div id="loginForm">
+      <h1>Welcome Back</h1>
+      <p>Login to continue to OS SLA</p>
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+      <button onclick="window.location.href='new.html'">Login</button>
+      <p class="toggle-text">
+        Don't have an account? <span onclick="showSignUp()">Sign Up</span>
+      </p>
+    </div>
+
+    <!-- Sign Up Form -->
+    <div id="signUpForm" class="hidden">
+      <h1>Create Account</h1>
+      <p>Join OS SLA to simulate OS algorithms</p>
+      <input type="text" id="signUpUsername" placeholder="Username" />
+      <input type="email" id="signUpEmail" placeholder="Email" />
+      <div id="signUpError" class="error hidden"></div>
+      <input type="password" id="signUpPassword" placeholder="Password" />
+      <button onclick="signUp()">Sign Up</button>
+      <p class="toggle-text">
+        Already have an account? <span onclick="showLogin()">Login</span>
+      </p>
+    </div>
+  </div>
+
+ <script>
+    let registeredUser = {}; // store sign up info
+
+    function showSignUp() {
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("signUpForm").classList.remove("hidden");
+      document.getElementById("signUpError").classList.add("hidden");
+    }
+
+    function showLogin() {
+      document.getElementById("signUpForm").classList.add("hidden");
+      document.getElementById("loginForm").classList.remove("hidden");
+      document.getElementById("loginError").classList.add("hidden");
+
+      // Auto-fill login fields after sign-up
+      if (registeredUser.username) {
+        document.getElementById("loginUsername").value = registeredUser.username;
+        document.getElementById("loginPassword").value = registeredUser.password;
+      }
+    }
+
+    function validateEmail(email) {
+      // Basic email pattern
+      const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return pattern.test(email);
+    }
+
+    function signUp() {
+  const username = document.getElementById("signUpUsername").value.trim();
+  const email = document.getElementById("signUpEmail").value.trim();
+  const password = document.getElementById("signUpPassword").value.trim();
+  const errorDiv = document.getElementById("signUpError");
+
+  if (!username || !email || !password) {
+    errorDiv.textContent = "All fields are required";
+    errorDiv.classList.remove("hidden");
+    return;
+  }
+
+  if (!validateEmail(email)) {
+    // Popup-like error message
+    errorDiv.textContent = "Enter a valid email address";
+    errorDiv.classList.remove("hidden");
+    return;
+  }
+
+  // Hide error if validation passes
+  errorDiv.classList.add("hidden");
+
+  // Store the new user info
+  registeredUser = { username, email, password };
+
+  alert("Sign Up successful! You can now log in.");
+  showLogin();
+}
+
+
+    function login() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const errorDiv = document.getElementById("loginError");
+
+      if (!registeredUser.username) {
+        errorDiv.textContent = "No registered user. Please sign up first.";
+        errorDiv.classList.remove("hidden");
+        return;
+      }
+
+      if (username === registeredUser.username && password === registeredUser.password) {
+        // Successful login
+        window.location.href = "new.html"; // redirect
+      } else {
+        errorDiv.textContent = "Invalid username or password";
+        errorDiv.classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
